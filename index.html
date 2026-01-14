@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>VoCapture - 영어 단어 암기</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="topbar__title">
+        <span class="logoDot"></span>
+        <div>
+          <div class="appName">VoCapture</div>
+          <div class="appSub" id="appSub">단어장 · 오늘 · 퀴즈</div>
+        </div>
+      </div>
+      <button class="iconBtn" id="btnQuickAdd" title="빠른 추가" aria-label="빠른 추가">＋</button>
+    </header>
+
+    <main id="main" class="main">
+      <!-- HOME -->
+      <section class="view" data-view="home">
+        <div class="card">
+          <h2>오늘의 단어장</h2>
+          <p class="muted">오늘 볼 단어를 모아두는 곳. 단어장에서 체크해서 넣어두면 돼.</p>
+          <div class="row">
+            <div class="stat">
+              <div class="stat__num" id="todayCount">0</div>
+              <div class="stat__label">개</div>
+            </div>
+            <button class="btn primary" id="btnStartToday">오늘 단어 시작</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>PoP 퀴즈</h2>
+          <p class="muted">앱을 켰을 때나, 공부 중에 랜덤으로 퀴즈가 뜨게 할 수 있어.</p>
+          <div class="row">
+            <button class="btn" id="btnPopNow">지금 한 문제</button>
+            <label class="toggle">
+              <input type="checkbox" id="togglePop" />
+              <span>PoP 자동(앱 켜진 동안)</span>
+            </label>
+          </div>
+          <div class="row">
+            <label class="field">
+              <span class="field__label">PoP 간격(분)</span>
+              <input type="number" id="popInterval" min="1" max="120" step="1" value="15" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>빠른 시작</h2>
+          <div class="grid2">
+            <button class="btn" data-nav="import">사진→AI코드 붙여넣기</button>
+            <button class="btn" data-nav="books">단어장 관리</button>
+            <button class="btn" data-nav="quiz">퀴즈 모드</button>
+            <button class="btn" data-nav="today">오늘 단어</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- IMPORT -->
+      <section class="view" data-view="import">
+        <div class="card">
+          <h2>사진 → AI 추출 코드 붙여넣기</h2>
+          <p class="muted">
+            종이 단어장 사진을 이 채팅에 올리면 내가 <b>웹이 알아볼 수 있는 코드(JSON)</b>로 뽑아줄게.
+            그 코드를 여기 붙여넣고 “미리보기” 누르면 표로 분리돼.
+          </p>
+
+          <details class="details">
+            <summary>어떤 코드 형태로 주면 돼?</summary>
+            <pre class="code" id="schemaExample"></pre>
+          </details>
+
+          <label class="field">
+            <span class="field__label">AI 추출 코드(JSON)</span>
+            <textarea id="importText" class="textarea" rows="10" placeholder='여기에 JSON 붙여넣기'></textarea>
+          </label>
+
+          <div class="row">
+            <button class="btn primary" id="btnPreview">미리보기</button>
+            <button class="btn" id="btnClearImport">비우기</button>
+          </div>
+        </div>
+
+        <div class="card" id="previewCard" style="display:none">
+          <h2>미리보기</h2>
+          <div class="row wrap">
+            <label class="field grow">
+              <span class="field__label">추가할 단어장 선택(복수 가능)</span>
+              <div id="bookPicker" class="pillBox"></div>
+              <div class="row wrap">
+                <button class="btn small" id="btnNewBook">＋ 새 단어장</button>
+                <label class="toggle small">
+                  <input type="checkbox" id="addToToday" />
+                  <span>오늘의 단어장에도 추가</span>
+                </label>
+              </div>
+            </label>
+          </div>
+
+          <div class="tableWrap">
+            <table class="table" id="previewTable">
+              <thead><tr><th>영어</th><th>뜻(한글)</th><th>메모</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="row">
+            <button class="btn primary" id="btnAddWords">선택한 곳에 추가</button>
+            <div class="muted small" id="dupInfo"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOOKS -->
+      <section class="view" data-view="books">
+        <div class="card">
+          <h2>단어장</h2>
+          <div class="row wrap">
+            <label class="field grow">
+              <span class="field__label">검색</span>
+              <input id="searchBooks" placeholder="단어/뜻 검색" />
+            </label>
+            <button class="btn" id="btnCreateBook">＋ 단어장 만들기</button>
+          </div>
+          <div id="booksList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- TODAY -->
+      <section class="view" data-view="today">
+        <div class="card">
+          <h2>오늘의 단어장</h2>
+          <div class="row wrap">
+            <button class="btn primary" id="btnStudyToday">플래시카드</button>
+            <button class="btn" id="btnQuizToday">퀴즈</button>
+            <button class="btn danger" id="btnClearToday">오늘 비우기</button>
+          </div>
+          <div class="muted small" id="todayHint"></div>
+          <div id="todayList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section class="view" data-view="quiz">
+        <div class="card">
+          <h2>퀴즈</h2>
+          <p class="muted">단어장 여러 개를 섞어서 퀴즈도 가능.</p>
+          <div class="row wrap">
+            <label class="field grow">
+              <span class="field__label">퀴즈에 쓸 단어장(복수 선택)</span>
+              <div id="quizBookPicker" class="pillBox"></div>
+            </label>
+          </div>
+          <div class="row wrap">
+            <label class="field">
+              <span class="field__label">문제 수</span>
+              <input type="number" id="quizCount" min="5" max="100" value="20" />
+            </label>
+            <label class="field">
+              <span class="field__label">모드</span>
+              <select id="quizMode">
+                <option value="en2ko">영→한</option>
+                <option value="ko2en">한→영</option>
+                <option value="mix">섞기</option>
+              </select>
+            </label>
+            <button class="btn primary" id="btnStartQuiz">퀴즈 시작</button>
+          </div>
+
+          <div id="quizArea" style="display:none">
+            <div class="quizTop">
+              <div class="muted small" id="quizProgress">1/20</div>
+              <div class="muted small" id="quizScore">정답 0 · 오답 0</div>
+            </div>
+            <div class="quizQ" id="quizQ"></div>
+
+            <div class="row wrap">
+              <input id="quizAnswer" class="grow" placeholder="답 입력" autocomplete="off" />
+              <button class="btn" id="btnReveal">정답 보기</button>
+              <button class="btn primary" id="btnSubmit">제출</button>
+            </div>
+
+            <div id="quizFeedback" class="feedback"></div>
+            <div class="row wrap">
+              <button class="btn" id="btnNext">다음</button>
+              <button class="btn danger" id="btnEndQuiz">끝내기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" data-view="settings">
+        <div class="card">
+          <h2>설정</h2>
+          <div class="row wrap">
+            <button class="btn" id="btnExport">데이터 내보내기</button>
+            <label class="btn fileBtn">
+              데이터 가져오기
+              <input type="file" id="fileImport" accept="application/json" hidden />
+            </label>
+            <button class="btn danger" id="btnReset">전체 초기화</button>
+          </div>
+
+          <div class="card subtle">
+            <h3>아이폰 홈화면 앱처럼 쓰기</h3>
+            <ol class="muted">
+              <li>깃허브에 올린 뒤 Safari로 열기</li>
+              <li>공유 버튼 → <b>홈 화면에 추가</b></li>
+              <li>처음 1번 열어야 오프라인 캐시가 잡힘</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottombar" id="nav">
+      <button class="tab active" data-go="home">홈</button>
+      <button class="tab" data-go="import">추가</button>
+      <button class="tab" data-go="books">단어장</button>
+      <button class="tab" data-go="today">오늘</button>
+      <button class="tab" data-go="settings">설정</button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Study / Pop quiz -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__header">
+        <div>
+          <div id="modalTitle" class="modal__title">공부</div>
+          <div id="modalSub" class="modal__sub muted small"></div>
+        </div>
+        <button class="iconBtn" id="btnCloseModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal__body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
